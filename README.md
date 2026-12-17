@@ -67,22 +67,23 @@ Check registration: `getWebhookInfo`. Remove it with `deleteWebhook`.
 
 ## Try the flow
 
-1. Send `/start` — the bot explains itself in Russian.
+1. Send `/start` — the bot explains how it works (it chats in Russian).
 2. Send any topic or rough thought as plain text.
 3. You get three numbered drafts with buttons:
    `[Выбрать 1] [Выбрать 2] [Выбрать 3]` / `[Переписать] [Пропустить тему]`.
-4. **Выбрать N** → the bot saves that draft and sends it back as a standalone,
-   easy-to-copy message. Topic is completed.
-5. **Переписать** → reply with feedback, e.g. «Второй хороший, но убери
-   последний вопрос». Referenced drafts are revised, the rest are preserved
-   verbatim; the drafts message is updated in place.
+4. **Выбрать N** → the bot saves that draft and sends it back as a
+   standalone, easy-to-copy message. Topic is completed.
+5. **Переписать** → reply with feedback, e.g. "The second one is good, but
+   remove the last question". Referenced drafts are revised, the rest are
+   preserved verbatim; the drafts message is updated in place.
 6. **Пропустить тему** → topic closes; send a new one whenever.
 
 ## Writing style
 
 `prompts/writing-style.md` is injected into the OpenAI system prompt on every
-generation. Edit it freely — changes apply immediately. Add 5–15 of your real
-Telegram posts in the marked section so drafts match your voice.
+generation. Edit it freely — changes apply immediately. It also controls the
+output language (Russian by default; one line to change). Add 5–15 of your
+real Telegram posts in the marked section so drafts match your voice.
 
 The generator is instructed to never invent personal stories or details you
 didn't provide, and rewrites preserve the meaning of your original thought.

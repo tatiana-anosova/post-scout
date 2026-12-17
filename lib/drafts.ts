@@ -20,12 +20,12 @@ function getClient(): OpenAI {
   return openai;
 }
 
-const GENERATION_RULES = `Требования:
-- Ровно три варианта поста. Каждый раскрывает одну и ту же идею с разной стороны — например наблюдение, мнение, вопрос к читателю.
-- Каждый пост — не длиннее 500 символов (лимит Threads).
-- Сохраняй смысл исходной мысли пользователя. Не меняй её на противоположную.
-- Используй только те факты, личные детали и мнения, которые пользователь написал сам. Никогда не выдумывай личные истории, чтобы пост звучал «живее».
-- Ответ — строго JSON вида {"drafts": ["текст 1", "текст 2", "текст 3"]}, без пояснений.`;
+const GENERATION_RULES = `Requirements:
+- Exactly three post variants. Each one approaches the same idea from a different angle — e.g. an observation, an opinion, a question to the reader.
+- Each post must be under 500 characters (Threads limit).
+- Preserve the meaning of the user's original thought — do not distort or invert it.
+- Use only facts, personal details and opinions the user actually provided. Never invent personal stories to make a draft sound authentic.
+- Reply strictly as JSON of the form {"drafts": ["text 1", "text 2", "text 3"]} with no extra commentary.`;
 
 async function chatJson(systemPrompt: string, userPrompt: string): Promise<unknown> {
   const completion = await getClient().chat.completions.create({
@@ -46,8 +46,8 @@ function validDraftText(value: unknown): value is string {
 }
 
 export async function generateDrafts(topicText: string): Promise<DraftTexts> {
-  const system = `Ты — персональный помощник, который превращает мысль пользователя в посты для Threads на русском языке.\n\nСтиль автора:\n${loadStyleGuide()}\n\n${GENERATION_RULES}`;
-  const parsed = (await chatJson(system, `Тема или черновая мысль: «${topicText}»`)) as {
+  const system = `You are a personal writing assistant that turns the user's thoughts into Threads posts.\n\nAuthor's style guide:\n${loadStyleGuide()}\n\n${GENERATION_RULES}`;
+  const parsed = (await chatJson(system, `Topic or rough thought: "${topicText}"`)) as {
     drafts?: unknown;
   };
   const drafts = parsed?.drafts;
@@ -63,14 +63,14 @@ export async function reviseDrafts(
   feedback: string,
 ): Promise<RevisionChange[]> {
   const numbered = current.map((t, i) => `${i + 1}. ${t}`).join('\n\n');
-  const system = `Ты — персональный помощник, который редактирует посты для Threads на русском языке.\n\nСтиль автора:\n${loadStyleGuide()}\n\nПравила:
-- Пользователь даёт комментарий к текущим трём вариантам поста.
-- Если комментарий относится к конкретному варианту (например «второй», «вариант 2», «первый и третий»), измени только эти варианты и оставь остальные без изменений.
-- Если комментарий общий и касается всех вариантов — измени все три.
-- Сохраняй смысл исходной темы. Не выдумывай факты и личные истории.
-- Каждый пост — не длиннее 500 символов.
-- Ответ — строго JSON вида {"drafts": [{"index": <1|2|3>, "text": "новый текст"}, ...]} — включай ТОЛЬКО те варианты, которые нужно изменить.`;
-  const user = `Тема: «${topicText}»\n\nТекущие варианты:\n${numbered}\n\nКомментарий: «${feedback}»`;
+  const system = `You are a personal writing assistant that edits Threads posts.\n\nAuthor's style guide:\n${loadStyleGuide()}\n\nRules:
+- The user gives feedback on the current three draft variants.
+- If the feedback targets a specific variant (e.g. "the second one", "option 2", "first and third"), change only those variants and leave the rest untouched.
+- If the feedback is general and applies to all variants — change all three.
+- Preserve the meaning of the original topic. Do not invent facts or personal stories.
+- Each post must be under 500 characters.
+- Reply strictly as JSON of the form {"drafts": [{"index": <1|2|3>, "text": "new text"}, ...]} — include ONLY the variants that must change.`;
+  const user = `Topic: "${topicText}"\n\nCurrent variants:\n${numbered}\n\nFeedback: "${feedback}"`;
   const parsed = (await chatJson(system, user)) as { drafts?: unknown };
   if (!parsed || !Array.isArray(parsed.drafts)) {
     throw new Error('OpenAI returned malformed revision');

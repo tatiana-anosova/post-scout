@@ -6,13 +6,13 @@ const ID = '3f6b2c1a-1234-4abc-8def-9a0b1c2d3e4f';
 
 describe('formatDraftsMessage', () => {
   it('shows the topic and three numbered options', () => {
-    const text = formatDraftsMessage('моя тема', ['раз', 'два', 'три']);
-    expect(text).toBe('Тема: моя тема\n\n1. раз\n\n2. два\n\n3. три');
+    const text = formatDraftsMessage('my topic', ['one', 'two', 'three']);
+    expect(text).toBe('Тема: my topic\n\n1. one\n\n2. two\n\n3. three');
   });
 
   it('truncates an over-long topic so the message fits Telegram limits', () => {
-    const text = formatDraftsMessage('а'.repeat(1000), ['раз', 'два', 'три']);
-    expect(text.startsWith(`Тема: ${'а'.repeat(300)}…`)).toBe(true);
+    const text = formatDraftsMessage('a'.repeat(1000), ['one', 'two', 'three']);
+    expect(text.startsWith(`Тема: ${'a'.repeat(300)}…`)).toBe(true);
     expect(text.length).toBeLessThan(4096);
   });
 });

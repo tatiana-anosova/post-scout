@@ -9,6 +9,6 @@ export function loadStyleGuide(): string {
   try {
     return readFileSync(file, 'utf8').trim();
   } catch {
-    return 'Разговорный русский, короткие предложения, конкретные наблюдения.';
+    return 'Posts are written in Russian. Conversational tone, short sentences, concrete observations.';
   }
 }
